@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontend Mentor | Time tracking dashboard</title>
+
+  <style>
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background: #0f1424;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    .dashboard{
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 20px;
+    }
+
+    .profile-card{
+      background: #1c1f4a;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .profile-top{
+      background: #5746ea;
+      padding: 25px;
+      border-radius: 15px;
+    }
+
+    .profile-top img{
+      width: 70px;
+      border: 3px solid white;
+      border-radius: 50%;
+    }
+
+    .profile-top p{
+      margin-top: 30px;
+      opacity: 0.7;
+      font-size: 14px;
+    }
+
+    .profile-top h2{
+      font-weight: 300;
+      margin-top: 5px;
+    }
+
+    .profile-bottom{
+      padding: 20px;
+    }
+
+    .profile-bottom p{
+      margin: 10px 0;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: 0.3s;
+    }
+
+    .profile-bottom p:hover,
+    .profile-bottom p.active{
+      opacity: 1;
+    }
+
+    .cards{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card{
+      background: #1c1f4a;
+      border-radius: 15px;
+      padding: 25px;
+    }
+
+    .card h4{
+      opacity: 0.8;
+      font-size: 16px;
+    }
+
+    .card h1{
+      font-size: 40px;
+      font-weight: 300;
+      margin: 15px 0;
+    }
+
+    .card p{
+      opacity: 0.6;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px){
+      .dashboard{
+        grid-template-columns: 1fr;
+      }
+
+      .cards{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard">
+    <div class="profile-card">
+      <div class="profile-top">
+        <img src="images/image-jeremy.png" alt="Jeremy">
+        <p>Report for</p>
+        <h2>Jeremy<br>Robson</h2>
+      </div>
+
+      <div class="profile-bottom">
+        <p data-time="daily">Daily</p>
+        <p data-time="weekly" class="active">Weekly</p>
+        <p data-time="monthly">Monthly</p>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+
+  </div>
+
+  <script>
+    const cards = document.getElementById("cards");
+    const buttons = document.querySelectorAll(".profile-bottom p");
+
+    let currentTime = "weekly";
+
+    fetch("./data.json")
+      .then(res => res.json())
+      .then(data => renderCards(data));
+
+    function renderCards(data) {
+      cards.innerHTML = "";
+
+      data.forEach(item => {
+        cards.innerHTML += `
+          <div class="card">
+            <h4>${item.title}</h4>
+            <h1>${item.timeframes[currentTime].current}hrs</h1>
+            <p>Last ${currentTime} - ${item.timeframes[currentTime].previous}hrs</p>
+          </div>
+        `;
+      });
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        currentTime = btn.dataset.time;
+
+        fetch("./data.json")
+          .then(res => res.json())
+          .then(data => renderCards(data));
+      });
+    });
+  </script>
+</body>
+</html>
